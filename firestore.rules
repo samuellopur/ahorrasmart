@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUser(data) {
+      return data.id == request.auth.uid &&
+             data.monthlyBudget is number &&
+             data.monthlyBudget >= 0 &&
+             data.onboardingCompleted is bool &&
+             data.keys().hasAll(['id', 'monthlyBudget', 'onboardingCompleted']) &&
+             data.keys().hasOnly(['id', 'email', 'monthlyBudget', 'onboardingCompleted', 'createdAt', 'updatedAt']);
+    }
+
+    function isValidTransaction(data, userId) {
+      return data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.amount is number &&
+             data.amount > 0 &&
+             data.category in ['Alimentación', 'Transporte', 'Servicios públicos', 'Ropa y compras', 'Entretenimiento', 'Otro'] &&
+             data.date is string &&
+             data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             (!('icon' in data) || (data.icon is string && data.icon.size() <= 50)) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+             (!('location' in data) || (data.location is string && data.location.size() <= 200)) &&
+             data.keys().hasAll(['id', 'userId', 'amount', 'category', 'date']) &&
+             data.keys().hasOnly(['id', 'userId', 'amount', 'category', 'date', 'icon', 'note', 'location', 'createdAt', 'updatedAt']);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && incoming().diff(existing()).affectedKeys().hasOnly(['monthlyBudget', 'onboardingCompleted', 'updatedAt', 'email']);
+      allow delete: if false;
+
+      match /transactions/{transactionId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(transactionId) && isValidTransaction(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(transactionId) && isValidTransaction(incoming(), userId) && incoming().diff(existing()).affectedKeys().hasOnly(['amount', 'category', 'date', 'icon', 'note', 'location', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(transactionId);
+      }
+    }
+  }
+}

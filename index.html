@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mi Presupuesto Mensual</title>
+    <meta name="description" content="Dashboard de control de gastos personales con visualización de saldo disponible y tendencias de consumo." />
+    <meta property="og:title" content="Mi Presupuesto Mensual" />
+    <meta property="og:description" content="Dashboard de control de gastos personales con visualización de saldo disponible y tendencias de consumo." />
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('theme');
+          if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+

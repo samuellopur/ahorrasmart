@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and budget preferences",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique user ID matching auth.uid"
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address"
+        },
+        "monthlyBudget": {
+          "type": "number",
+          "description": "Monthly budget configured by user"
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "Whether user has set their initial monthly budget"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last update"
+        }
+      },
+      "required": ["id", "monthlyBudget", "onboardingCompleted"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Expense transaction registered by a user",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique transaction ID"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner user ID"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Expense monetary amount in COP"
+        },
+        "category": {
+          "type": "string",
+          "description": "Expense category",
+          "enum": ["Alimentación", "Transporte", "Servicios públicos", "Ropa y compras", "Entretenimiento", "Otro"]
+
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of the transaction in YYYY-MM-DD format",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "icon": {
+          "type": "string",
+          "description": "Icon identifier for display",
+          "maxLength": 50
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional notes or description",
+          "maxLength": 500
+        },
+        "location": {
+          "type": "string",
+          "description": "Optional location of the expense",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last update"
+        }
+      },
+      "required": ["id", "userId", "amount", "category", "date"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Stores user configuration and monthly budget preferences"
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Stores isolated individual expense transactions for the user"
+    }
+  }
+}
